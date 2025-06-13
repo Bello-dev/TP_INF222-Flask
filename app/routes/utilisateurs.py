@@ -4,13 +4,14 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from app.db.db import db
 from app.model import Utilisateur
 from app.model import create_swagger_models
+from app.swagger_models import create_general_swagger_models
 
 # Blueprint Flask existant
 utilisateurs_bp = Blueprint('utilisateurs', __name__)
 
 # Namespace Swagger (nouveau)
 utilisateurs_ns = Namespace('utilisateurs', 
-                           description='👤 Gestion des utilisateurs',
+                           description='Gestion des utilisateurs - Profils, authentification et préférences alimentaires',
                            path='/utilisateurs')
 
 # Créer les modèles Swagger
@@ -21,9 +22,21 @@ models = create_swagger_models(utilisateurs_ns)
 @utilisateurs_ns.route('/')
 class UtilisateursList(Resource):
     @utilisateurs_ns.doc('liste_utilisateurs')
-    @utilisateurs_ns.marshal_list_with(models['utilisateur'])
+    @utilisateurs_ns.marshal_list_with(create_general_swagger_models(utilisateurs_ns)['utilisateur'])
+    @utilisateurs_ns.response(200, 'Liste des utilisateurs récupérée avec succès')
+    @utilisateurs_ns.response(500, 'Erreur interne du serveur')
     def get(self):
-        """📋 Récupérer tous les utilisateurs"""
+        """Récupérer tous les utilisateurs - Gestion des profils du système d'allergies
+        
+        Retourne la liste complète des utilisateurs enregistrés dans le système.
+        Chaque utilisateur peut avoir un profil allergique associé géré par l'IA.
+        
+        Informations utilisateur :
+        - Données personnelles (nom, prénom, email)
+        - Statut d'activation du compte
+        - Date de création pour tracking des analyses
+        - Compatibilité avec le système de détection d'allergies
+        """
         try:
             utilisateurs = Utilisateur.query.all()
             return [utilisateur.to_dict() for utilisateur in utilisateurs], 200
@@ -32,9 +45,29 @@ class UtilisateursList(Resource):
     
     @utilisateurs_ns.doc('creer_utilisateur')
     @utilisateurs_ns.expect(models['utilisateur_input'], validate=True)
-    @utilisateurs_ns.marshal_with(models['utilisateur'], code=201)
+    @utilisateurs_ns.marshal_with(create_general_swagger_models(utilisateurs_ns)['utilisateur'], code=201)
+    @utilisateurs_ns.response(201, 'Utilisateur créé avec succès')
+    @utilisateurs_ns.response(400, 'Données invalides ou manquantes')
+    @utilisateurs_ns.response(409, 'Email déjà utilisé')
+    @utilisateurs_ns.response(500, 'Erreur interne du serveur')
     def post(self):
-        """➕ Créer un nouvel utilisateur"""
+        """Créer un nouvel utilisateur - Inscription au système de gestion des allergies
+        
+        Crée un nouveau compte utilisateur dans le système. L'utilisateur pourra ensuite
+        utiliser les fonctionnalités d'IA pour la détection automatique d'allergies.
+        
+        Fonctionnalités :
+        - Validation automatique des données d'entrée
+        - Hachage sécurisé du mot de passe
+        - Vérification d'unicité de l'email
+        - Initialisation du profil allergique vide
+        - Activation automatique du compte
+        
+        Sécurité :
+        - Mots de passe hachés avec Werkzeug
+        - Validation des formats email
+        - Protection contre les doublons
+        """
         try:
             data = request.get_json()
             print(f"DEBUG: Données reçues: {data}")

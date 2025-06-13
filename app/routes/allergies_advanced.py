@@ -4,6 +4,7 @@ from sqlalchemy import func, and_, or_
 from app.model import (db, ReactionAllergique, AllergieUtilisateur, 
                       Utilisateur, Aliment, Recette, Allergie)
 from app.model import create_swagger_models
+from app.swagger_models import create_allergy_swagger_models, create_general_swagger_models
 from datetime import datetime, timedelta
 
 # Blueprint Flask pour les routes classiques
@@ -12,7 +13,7 @@ allergies_bp = Blueprint('allergies_advanced', __name__)
 # Namespace Swagger pour l'API avancée
 allergies_ns = Namespace(
     "allergies", 
-    description="🦠 **Système Avancé de Gestion des Allergies** avec Intelligence Artificielle",
+    description="Système Avancé de Gestion des Allergies avec Intelligence Artificielle - Détection automatique, analyse de risques et recommandations personnalisées",
     path='/allergies'
 )
 
@@ -22,8 +23,22 @@ allergies_ns = Namespace(
 @allergies_ns.param('user_id', 'ID unique de l\'utilisateur')
 class UserAllergyProfile(Resource):
     @allergies_ns.doc('get_user_allergy_profile')
+    @allergies_ns.marshal_with(create_allergy_swagger_models(allergies_ns)['allergy_profile'])
+    @allergies_ns.response(200, 'Profil allergique analysé avec succès')
+    @allergies_ns.response(404, 'Utilisateur non trouvé')
+    @allergies_ns.response(500, 'Erreur interne du serveur')
     def get(self, user_id):
-        """🩺 **Profil Allergique Complet** - Analyse détaillée des allergies d'un utilisateur"""
+        """Profil Allergique Complet - Analyse détaillée des allergies d'un utilisateur avec détection automatique par IA
+        
+        Cette endpoint utilise l'intelligence artificielle pour analyser toutes les réactions d'un utilisateur
+        et générer un profil allergique complet avec des recommandations personnalisées.
+        
+        Fonctionnalités :
+        - Détection automatique d'allergies basée sur les réactions passées
+        - Analyse de risque par aliment avec probabilités calculées
+        - Recommandations personnalisées pour la prévention
+        - Statistiques détaillées sur le profil allergique
+        """
         try:
             user = Utilisateur.query.get_or_404(user_id)
             
@@ -160,8 +175,30 @@ class UserAllergyProfile(Resource):
 @allergies_ns.param('user_id', 'ID unique de l\'utilisateur')
 class UserReactionsList(Resource):
     @allergies_ns.doc('add_reaction')
+    @allergies_ns.expect(create_allergy_swagger_models(allergies_ns)['reaction_input'])
+    @allergies_ns.marshal_with(create_allergy_swagger_models(allergies_ns)['reaction_response'])
+    @allergies_ns.response(201, 'Réaction enregistrée avec succès - Nouvelle réaction créée')
+    @allergies_ns.response(200, 'Réaction mise à jour avec succès')
+    @allergies_ns.response(400, 'Données invalides fournies')
+    @allergies_ns.response(404, 'Utilisateur non trouvé')
+    @allergies_ns.response(500, 'Erreur interne du serveur')
     def post(self, user_id):
-        """📝 **Enregistrer une Réaction** - Ajouter une nouvelle réaction allergique"""
+        """Enregistrer une Réaction - Ajouter une nouvelle réaction allergique avec détection automatique d'allergie
+        
+        Cette endpoint permet d'enregistrer une réaction à un aliment ou une recette. Le système utilise
+        l'intelligence artificielle pour analyser la probabilité d'allergie basée sur le ratio de réactions.
+        
+        Fonctionnalités IA :
+        - Calcul automatique de la probabilité d'allergie
+        - Détection automatique d'allergies potentielles
+        - Mise à jour intelligente des profils allergiques
+        - Analyse de patterns de réactions
+        
+        Validation automatique :
+        - Vérification de cohérence des données (times_reacted ≤ times_eaten)
+        - Prévention des doublons avec mise à jour intelligente
+        - Contrôles de sécurité sur les données d'entrée
+        """
         try:
             data = request.get_json()
             
@@ -281,7 +318,7 @@ class UserReactionsList(Resource):
 class UserAllergiesList(Resource):
     @allergies_ns.doc('get_user_allergies')
     def get(self, user_id):
-        """🔍 **Liste des Allergies** - Toutes les allergies confirmées de l'utilisateur"""
+        """Liste des Allergies - Toutes les allergies confirmées de l'utilisateur (manuelles et automatiques)"""
         try:
             user = Utilisateur.query.get_or_404(user_id)
             
@@ -317,8 +354,31 @@ class UserAllergiesList(Resource):
 @allergies_ns.param('aliment_id', 'ID de l\'aliment à vérifier')
 class AllergyCheck(Resource):
     @allergies_ns.doc('check_allergy_risk')
+    @allergies_ns.marshal_with(create_allergy_swagger_models(allergies_ns)['risk_check'])
+    @allergies_ns.response(200, 'Analyse de risque effectuée avec succès')
+    @allergies_ns.response(404, 'Utilisateur ou aliment non trouvé')
+    @allergies_ns.response(500, 'Erreur interne du serveur')
     def get(self, user_id, aliment_id):
-        """🚨 **Vérification de Risque** - Analyse instantanée du risque allergique"""
+        """Vérification de Risque - Analyse instantanée du risque allergique entre un utilisateur et un aliment
+        
+        Cette endpoint utilise l'intelligence artificielle pour évaluer en temps réel le risque allergique
+        d'un utilisateur vis-à-vis d'un aliment spécifique.
+        
+        Analyse IA incluant :
+        - Calcul de probabilité d'allergie basé sur l'historique
+        - Évaluation du niveau de risque (Aucun, Faible, Modéré, Élevé, Critique)
+        - Recommandations personnalisées de consommation
+        - Détection d'allergies confirmées dans le profil utilisateur
+        - Analyse des patterns de réactions antérieures
+        
+        Niveaux de risque :
+        - ALLERGIE CONFIRMÉE : Évitement total recommandé
+        - TRÈS ÉLEVÉ : Probabilité > 50% d'allergie
+        - MODÉRÉ : Probabilité 15-50% d'allergie  
+        - FAIBLE : Probabilité < 15% mais non nulle
+        - AUCUN RISQUE CONNU : Aucune réaction historique
+        - INCONNU : Premier contact avec l'aliment
+        """
         try:
             user = Utilisateur.query.get_or_404(user_id)
             aliment = Aliment.query.get_or_404(aliment_id)
@@ -387,8 +447,27 @@ class AllergyCheck(Resource):
 @allergies_ns.route('/statistics')
 class AllergyStatistics(Resource):
     @allergies_ns.doc('get_allergy_statistics')
+    @allergies_ns.marshal_with(create_allergy_swagger_models(allergies_ns)['global_statistics'])
+    @allergies_ns.response(200, 'Statistiques calculées avec succès')
+    @allergies_ns.response(500, 'Erreur interne du serveur')
     def get(self):
-        """📊 **Statistiques Globales** - Analyse des tendances allergiques"""
+        """Statistiques Globales - Analyse des tendances allergiques avec données sur la détection automatique par IA
+        
+        Cette endpoint fournit une vue d'ensemble complète de l'efficacité du système d'IA
+        et des tendances allergiques détectées dans la base de données.
+        
+        Métriques IA incluses :
+        - Taux de détection automatique d'allergies sur les 30 derniers jours
+        - Analyse des patterns de réactions les plus fréquents
+        - Identification des aliments les plus problématiques
+        - Statistiques de performance du système de détection
+        
+        Données analytiques :
+        - Top 10 des allergies les plus fréquentes
+        - Aliments avec le plus haut taux de réactions
+        - Évolution des détections automatiques
+        - Indicateurs de fiabilité du système IA
+        """
         try:
             # Statistiques générales
             total_users = Utilisateur.query.count()

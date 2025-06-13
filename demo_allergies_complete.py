@@ -103,7 +103,7 @@ def demo_risk_check(user_id, aliment_id, nom_utilisateur, nom_aliment):
         utilisateur = data.get("utilisateur", {})
         aliment = data.get("aliment", {})
         analyse = data.get("analyse_risque", {})
-        historique = analyse.get("historique_reactions", {})
+        historique = analyse.get("historique_reactions")
         
         print(f"👤 Utilisateur: {utilisateur.get('nom_complet', 'N/A')}")
         print(f"🥜 Aliment: {aliment.get('nom', 'N/A')}")
@@ -118,36 +118,38 @@ def demo_risk_check(user_id, aliment_id, nom_utilisateur, nom_aliment):
             print(f"📝 Historique: {reacted} réactions sur {eaten} consommations")
 
 def demo_global_statistics():
-    """Démontre les statistiques globales"""
+    """Démontre les statistiques globales du système"""
     print_subsection("Statistiques Globales du Système")
     
     data = test_api_endpoint("/allergies/statistics", 
-                           "Statistiques et tendances globales")
+                           f"Statistiques et tendances globales")
     
     if data:
-        resume = data.get("resume_global", {})
+        stats = data.get("resume_global", {})
         allergies_freq = data.get("allergies_plus_frequentes", [])
         aliments_prob = data.get("aliments_plus_problematiques", [])
         
-        print(f"👥 Total utilisateurs: {resume.get('total_utilisateurs', 0)}")
-        print(f"🧪 Réactions enregistrées: {resume.get('total_reactions_enregistrees', 0)}")
-        print(f"🚨 Allergies confirmées: {resume.get('total_allergies_confirmees', 0)}")
-        print(f"🤖 Détections automatiques (30j): {resume.get('detections_automatiques_30j', 0)}")
-        print(f"📊 Taux de détection auto: {resume.get('taux_detection_auto', 0)}%")
+        print(f"👥 Total utilisateurs: {stats.get('total_utilisateurs', 0)}")
+        print(f"🧪 Réactions enregistrées: {stats.get('total_reactions_enregistrees', 0)}")
+        print(f"🚨 Allergies confirmées: {stats.get('total_allergies_confirmees', 0)}")
+        print(f"🤖 Détections automatiques (30j): {stats.get('detections_automatiques_30j', 0)}")
+        print(f"📊 Taux de détection auto: {stats.get('taux_detection_auto', 0)}%")
         
         if allergies_freq:
             print(f"\n🏆 Allergies les plus fréquentes:")
             for allergie in allergies_freq:
                 nom = allergie.get("allergie", "N/A")
-                cas = allergie.get("nombre_cas", 0)
-                print(f"  - {nom}: {cas} cas")
+                count = allergie.get("nombre_cas", 0)
+                print(f"  - {nom}: {count} cas")
         
         if aliments_prob:
             print(f"\n⚠️ Aliments les plus problématiques:")
             for aliment in aliments_prob:
                 nom = aliment.get("aliment", "N/A")
                 taux = aliment.get("taux_reaction_moyen", 0)
-                print(f"  - {nom}: {taux:.1f}% de taux de réaction")
+                print(f"  - {nom}: {taux}% de taux de réaction")
+    else:
+        print("❌ Impossible de récupérer les statistiques du système")
 
 def main():
     """Fonction principale de démonstration"""
@@ -156,26 +158,34 @@ def main():
     print("🎯 Seuil de détection: >30% de probabilité de réaction")
     print(f"⏰ Démonstration exécutée le: {datetime.now().strftime('%d/%m/%Y à %H:%M')}")
     
-    # 1. Profil utilisateur à faible risque
-    demo_user_profile(2, "Jean Martin (Faible Risque)")
+    # 1. Profil utilisateur à faible risque - Marie Martin (ID: 2)
+    demo_user_profile(2, "Marie Martin (Faible Risque)")
     sleep(1)
     
-    # 2. Profil utilisateur à haut risque avec allergies détectées
-    demo_user_profile(3, "Marie Dupont (Haut Risque)")
+    # 2. Profil utilisateur à haut risque - Pierre Durand (ID: 3)
+    demo_user_profile(3, "Pierre Durand (Haut Risque)")
     sleep(1)
     
-    # 3. Vérification de risque en temps réel - cas à risque élevé
-    demo_risk_check(3, 16, "Marie Dupont", "Lait")
+    # 3. Vérification de risque en temps réel - Jean Dupont + Pomme (IDs valides)
+    demo_risk_check(1, 1, "Jean Dupont", "Pomme")
     sleep(1)
     
-    # 4. Vérification de risque en temps réel - cas normal
-    demo_risk_check(2, 19, "Jean Martin", "Poisson")
+    # 4. Vérification de risque en temps réel - Marie Martin + Arachides (test allergie)
+    demo_risk_check(2, 6, "Marie Martin", "Arachides")
     sleep(1)
     
-    # 5. Statistiques globales
+    # 5. Vérification de risque - Pierre Durand + Lait de vache (test lactose)
+    demo_risk_check(3, 7, "Pierre Durand", "Lait de vache")
+    sleep(1)
+    
+    # 6. Vérification de risque - Test avec poisson
+    demo_risk_check(1, 13, "Jean Dupont", "Poisson")
+    sleep(1)
+    
+    # 7. Statistiques globales
     demo_global_statistics()
     
-    # 6. Résumé des fonctionnalités
+    # 8. Résumé des fonctionnalités
     print_section("RÉSUMÉ DES FONCTIONNALITÉS AVANCÉES")
     print("✅ 🔍 Analyse de profil allergique complet avec IA")
     print("✅ ⚠️ Vérification de risque en temps réel")

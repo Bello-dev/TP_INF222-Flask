@@ -3,13 +3,14 @@ from flask_restx import Namespace, Resource
 from app.db.db import db
 from app.model import Aliment
 from app.model import create_swagger_models
+from app.swagger_models import create_general_swagger_models
 
 # Blueprint Flask existant (garde la compatibilité)
 aliments_bp = Blueprint('aliments', __name__)
 
 # Namespace Swagger (nouveau)
 aliments_ns = Namespace('aliments', 
-                       description='🥗 Gestion des aliments et valeurs nutritionnelles',
+                       description='Gestion des aliments et valeurs nutritionnelles - Base de données complète avec informations caloriques',
                        path='/aliments')
 
 # Créer les modèles Swagger
@@ -24,11 +25,19 @@ class AlimentsList(Resource):
                         200: 'Liste des aliments récupérée avec succès',
                         500: 'Erreur serveur'
                     })
-    @aliments_ns.marshal_list_with(models['aliment'])
+    @aliments_ns.marshal_list_with(create_general_swagger_models(aliments_ns)['aliment'])
     def get(self):
-        """📋 Récupérer la liste de tous les aliments
+        """Récupérer la liste de tous les aliments - Base de données nutritionnelle complète
         
-        Retourne la liste complète des aliments avec leurs valeurs nutritionnelles.
+        Retourne la liste complète des aliments avec leurs valeurs nutritionnelles détaillées.
+        Cette endpoint est essentielle pour le système d'allergies car elle fournit les données
+        de base pour l'analyse des réactions allergiques.
+        
+        Informations incluses :
+        - Nom et description de l'aliment
+        - Valeurs nutritionnelles complètes (calories, protéines, lipides, glucides)
+        - Catégorie alimentaire pour classification
+        - Données compatibles avec le système de détection d'allergies
         """
         try:
             aliments = Aliment.query.all()
@@ -44,11 +53,24 @@ class AlimentsList(Resource):
                         500: 'Erreur serveur'
                     })
     @aliments_ns.expect(models['aliment_input'], validate=True)
-    @aliments_ns.marshal_with(models['aliment'], code=201)
+    @aliments_ns.marshal_with(create_general_swagger_models(aliments_ns)['aliment'], code=201)
     def post(self):
-        """➕ Créer un nouvel aliment
+        """Créer un nouvel aliment - Enrichissement de la base nutritionnelle
         
-        Crée un nouvel aliment avec ses valeurs nutritionnelles.
+        Crée un nouvel aliment avec ses valeurs nutritionnelles complètes dans la base de données.
+        Les nouveaux aliments enrichissent automatiquement le système de détection d'allergies.
+        
+        Fonctionnalités :
+        - Validation automatique des données nutritionnelles
+        - Vérification d'unicité du nom d'aliment
+        - Intégration immédiate dans le système d'allergies
+        - Calcul automatique de ratios nutritionnels
+        
+        Données requises :
+        - Nom unique de l'aliment
+        - Description détaillée
+        - Valeurs nutritionnelles pour 100g
+        - Catégorie alimentaire pour classification
         """
         try:
             data = request.get_json()

@@ -82,6 +82,18 @@ Ce projet est une API REST complète développée avec **Flask** pour la gestion
 
 ## 🚀 Installation et Démarrage
 
+> **🚀 DÉMARRAGE RAPIDE** : Pour un déploiement immédiat, consultez le [Guide de Démarrage Rapide](./QUICKSTART.md)
+
+### **Option 1 : Déploiement Automatique (Recommandé)**
+```bash
+# Cloner le projet et déployer en une commande
+git clone <votre-repo-url>
+cd TP_222_Flask
+./deploy.sh
+```
+
+### **Option 2 : Déploiement Manuel**
+
 ### 1️⃣ Cloner le Projet
 ```bash
 git clone <votre-repo-url>
@@ -95,6 +107,20 @@ docker-compose up -d --build
 
 # Vérifier que les services sont démarrés
 docker-compose ps
+
+# Attendre que la base de données soit prête (healthcheck)
+docker-compose logs db
+```
+
+### 🗄️ Initialisation de la Base de Données
+```bash
+# Initialiser et migrer les tables de la base de données
+docker-compose exec web flask db init
+docker-compose exec web flask db migrate -m "Initial migration"
+docker-compose exec web flask db upgrade
+
+# Peupler avec les données de base
+docker-compose exec web python seeder.py
 ```
 
 ### 3️⃣ Initialiser les Données de Démonstration
@@ -465,6 +491,76 @@ TP_222_Flask/
 │       ├── 🧪 test_aliments.py  # Tests aliments
 │       └── 🧪 test_utilisateurs.py # Tests utilisateurs
 └── migrations/                  # Migrations base de données
+```
+
+## 🔧 Dépannage et Maintenance
+
+### ⚡ Commandes de Vérification Rapides
+```bash
+# Vérifier l'état des conteneurs
+docker-compose ps
+
+# Voir les logs en temps réel
+docker-compose logs -f web
+docker-compose logs -f db
+
+# Redémarrer un service spécifique
+docker-compose restart web
+
+# Accéder au shell du conteneur web
+docker-compose exec web bash
+
+# Accéder à la console PostgreSQL
+docker-compose exec db psql -U tp222_flask -d aliments_db
+```
+
+### 🛠️ Résolution de Problèmes Courants
+
+#### ❌ **Problème : Les conteneurs ne démarrent pas**
+```bash
+# Solution : Nettoyer et reconstruire
+docker-compose down -v
+docker system prune -f
+docker-compose up -d --build
+```
+
+#### ❌ **Problème : Base de données vide après démarrage**
+```bash
+# Solution : Repeupler les données
+docker-compose exec web python seeder.py
+docker-compose exec web python populate_allergies_simple.py
+```
+
+#### ❌ **Problème : API retourne des erreurs 500**
+```bash
+# Solution : Vérifier les logs et les migrations
+docker-compose logs web
+docker-compose exec web flask db upgrade
+```
+
+#### ❌ **Problème : Port 5000 ou 5432 déjà utilisé**
+```bash
+# Vérifier les processus utilisant les ports
+sudo lsof -i :5000
+sudo lsof -i :5432
+
+# Arrêter les services conflictuels ou modifier les ports dans docker-compose.yml
+```
+
+### 📊 Commandes de Vérification du Système
+```bash
+# Vérifier le nombre d'enregistrements dans chaque table
+docker-compose exec db psql -U tp222_flask -d aliments_db -c "
+SELECT schemaname,tablename,n_tup_ins as inserted_rows 
+FROM pg_stat_user_tables 
+ORDER BY n_tup_ins DESC;
+"
+
+# Tester l'API rapidement
+curl -s http://localhost:5000/api/ | python -m json.tool
+
+# Lancer la démonstration complète
+python demo_allergies_complete.py
 ```
 
 ## 🎯 Cas d'Usage Démonstrables
