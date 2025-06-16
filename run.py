@@ -25,32 +25,32 @@ def create_app():
         version='1.0', 
         title='Système Avancé de Gestion Alimentaire avec Intelligence Artificielle',
         description='''
-        ## API REST pour la gestion intelligente des aliments et détection automatique d'allergies
+        API REST pour la gestion intelligente des aliments et détection automatique d'allergies
 
-        ### Fonctionnalité Principale - Intelligence Artificielle :
-        - 🤖 **Détection automatique d'allergies** : Analyse des probabilités basée sur l'historique de consommation
-        - 📊 **Calcul de risques en temps réel** : Évaluation instantanée du risque allergique utilisateur/aliment  
-        - 💡 **Recommandations personnalisées** : Suggestions intelligentes d'évitement ou de consommation
-        - 📈 **Analyse de tendances** : Statistiques globales et patterns allergiques
-        - 🏥 **Classification automatique** : 5 niveaux de risque (AUCUN → TRÈS ÉLEVÉ)
+        Fonctionnalité Principale - Intelligence Artificielle :
+        - 🤖 Détection automatique d'allergies : Analyse des probabilités basée sur l'historique de consommation
+        - 📊 Calcul de risques en temps réel : Évaluation instantanée du risque allergique utilisateur/aliment  
+        - 💡 Recommandations personnalisées : Suggestions intelligentes d'évitement ou de consommation
+        - 📈 Analyse de tendances : Statistiques globales et patterns allergiques
+        - 🏥 Classification automatique : 5 niveaux de risque (AUCUN → TRÈS ÉLEVÉ)
 
-        ### Seuil de Détection IA :
+        Seuil de Détection IA :
         Le système détecte automatiquement une allergie quand la probabilité de réaction dépasse 30% 
         (calculée via : nombre_réactions / nombre_consommations × 100)
 
-        ### Autres Fonctionnalités :
-        - 🥗 **Aliments** : Gestion complète des aliments et valeurs nutritionnelles
-        - 🍳 **Recettes** : Création et gestion de recettes culinaires
-        - 👤 **Utilisateurs** : Gestion des profils utilisateurs
-        - 🍽️ **Menus & Planification** : Organisation de repas et événements
+        Autres Fonctionnalités :
+        - 🥗 Aliments : Gestion complète des aliments et valeurs nutritionnelles
+        - 🍳 Recettes : Création et gestion de recettes culinaires
+        - 👤 Utilisateurs : Gestion des profils utilisateurs
+        - 🍽️ Menus & Planification : Organisation de repas et événements
 
-        ### Guide d'Utilisation :
-        1. **Commencez par /allergies/statistics** pour voir les tendances globales
-        2. **Testez /allergies/users/{id}/profile** pour analyser un profil allergique
-        3. **Utilisez /allergies/check/{user_id}/{aliment_id}** pour une vérification en temps réel
+        Guide d'Utilisation :
+        1. Commencez par /allergies/statistics pour voir les tendances globales
+        2. Testez /allergies/users/{id}/profile pour analyser un profil allergique
+        3. Utilisez /allergies/check/{user_id}/{aliment_id} pour une vérification en temps réel
         4. Explorez les autres endpoints pour les fonctionnalités complémentaires
 
-        ### Support Technique :
+        Support Technique :
         - Tous les endpoints retournent du JSON
         - Codes de statut HTTP standards (200, 201, 400, 404, 500)
         - Documentation interactive complète ci-dessous
