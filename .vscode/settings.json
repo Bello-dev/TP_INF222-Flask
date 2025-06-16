@@ -3,5 +3,8 @@
         "app"
     ],
     "python.testing.unittestEnabled": false,
-    "python.testing.pytestEnabled": true
+    "python.testing.pytestEnabled": true,
+    "files.autoSave": "afterDelay",
+    "editor.fontSize": 15,
+    "editor.fontFamily": "'Poppins','Droid Sans Mono', 'monospace', monospace"
 }

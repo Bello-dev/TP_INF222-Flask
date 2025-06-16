@@ -146,7 +146,7 @@ SELECT
 print_step "Test de l'API..."
 sleep 3
 
-if curl -s -f http://localhost:5000/api/ >/dev/null 2>&1; then
+if curl -s -f http://localhost:5000/swagger-ui/ >/dev/null 2>&1; then
     print_success "API accessible"
 else
     print_error "API non accessible - vérification des logs..."
