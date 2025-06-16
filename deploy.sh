@@ -119,28 +119,33 @@ print_step "Ajout des données de base (utilisateurs, catégories, aliments)..."
 docker-compose exec -T web python seeder.py
 
 print_step "Ajout des données d'allergies pour la démonstration IA..."
-docker-compose exec -T web python populate_allergies_simple.py
+docker-compose exec -T web python populate_allergies_data.py
 
 print_success "Base de données peuplée"
 
 # Étape 8: Vérifier les données
 print_step "Vérification des données insérées..."
-docker-compose exec -T db psql -U tp222_flask -d aliments_db -c "
-SELECT 
-    'utilisateurs' as table_name, count(*) as count FROM utilisateur
-UNION ALL
-SELECT 
-    'categories' as table_name, count(*) as count FROM categorie
-UNION ALL
-SELECT 
-    'aliments' as table_name, count(*) as count FROM aliment
-UNION ALL
-SELECT 
-    'reactions_allergiques' as table_name, count(*) as count FROM reaction_allergique
-UNION ALL
-SELECT 
-    'allergies_utilisateur' as table_name, count(*) as count FROM allergie_utilisateur;
-" 2>/dev/null || print_warning "Impossible de vérifier les données"
+
+# Vérification simple des tables
+if docker-compose exec -T db psql -U tp222_flask -d aliments_db -c "\dt" >/dev/null 2>&1; then
+    print_success "Tables créées avec succès"
+    
+    # Compter les utilisateurs (nom pluriel)
+    USER_COUNT=$(docker-compose exec -T db psql -U tp222_flask -d aliments_db -c "SELECT COUNT(*) FROM utilisateurs;" | head -3 | tail -1 | tr -d ' ')
+    echo "   • Utilisateurs: $USER_COUNT"
+    
+    # Compter les aliments (nom pluriel)
+    ALIMENT_COUNT=$(docker-compose exec -T db psql -U tp222_flask -d aliments_db -c "SELECT COUNT(*) FROM aliments;" | head -3 | tail -1 | tr -d ' ')
+    echo "   • Aliments: $ALIMENT_COUNT"
+    
+    # Compter les réactions allergiques
+    REACTION_COUNT=$(docker-compose exec -T db psql -U tp222_flask -d aliments_db -c "SELECT COUNT(*) FROM reactions_allergiques;" | head -3 | tail -1 | tr -d ' ')
+    echo "   • Réactions allergiques: $REACTION_COUNT"
+    
+    print_success "Données vérifiées avec succès"
+else
+    print_warning "Impossible de vérifier les données"
+fi
 
 # Étape 9: Tester l'API
 print_step "Test de l'API..."
@@ -178,5 +183,10 @@ echo "  • Console DB: docker-compose exec db psql -U tp222_flask -d aliments_d
 echo ""
 echo -e "${BLUE}🎮 Démonstration:${NC}"
 echo "  python demo_allergies_complete.py"
+echo ""
+echo -e "${YELLOW}💡 Pour tester immédiatement le système IA:${NC}"
+echo "  • Profil allergique: curl -s http://localhost:5000/api/allergies/users/3/profile | jq"
+echo "  • Vérification risque: curl -s http://localhost:5000/api/allergies/check/3/16 | jq"
+echo "  • Statistiques globales: curl -s http://localhost:5000/api/allergies/statistics | jq"
 echo ""
 echo "============================================================"

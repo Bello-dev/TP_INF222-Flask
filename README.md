@@ -96,8 +96,8 @@ cd TP_222_Flask
 
 ### 1️⃣ Cloner le Projet
 ```bash
-git clone <votre-repo-url>
-cd TP_222_Flask
+git clone https://github.com/Bello-dev/TP_INF222-Flask.git
+cd TP_INF222-Flask
 ```
 
 ### 2️⃣ Démarrage avec Docker (Recommandé)
@@ -126,12 +126,12 @@ docker-compose exec web python seeder.py
 ### 3️⃣ Initialiser les Données de Démonstration
 ```bash
 # Peupler la base avec des données réalistes d'allergies
-docker-compose exec web python populate_allergies_simple.py
+docker-compose exec web python populate_allergies_data.py
 ```
 
 ### 4️⃣ Accéder à l'Application
 - **🌐 API Swagger** : http://localhost:5000/swagger-ui/
-- **🔗 API Base** : http://localhost:5000/api/
+- **🔗 API Base** : http://localhost:5000/
 - **🗄️ Base de données** : PostgreSQL sur port 5432
 
 ## 📖 Documentation API Interactive
@@ -473,7 +473,7 @@ TP_222_Flask/
 ├── ⚙️ requirements.txt          # Dépendances Python
 ├── 🚀 run.py                    # Point d'entrée application
 ├── 🎮 demo_allergies_complete.py # Démonstration complète
-├── 🗃️ populate_allergies_simple.py # Population données
+├── 🗃️ populate_allergies_data.py # Population données
 ├── 🧪 test_allergies_system.py  # Tests système allergies
 ├── app/
 │   ├── 📱 model.py              # Modèles SQLAlchemy
@@ -528,7 +528,7 @@ docker-compose up -d --build
 ```bash
 # Solution : Repeupler les données
 docker-compose exec web python seeder.py
-docker-compose exec web python populate_allergies_simple.py
+docker-compose exec web python populate_allergies_data.py
 ```
 
 #### ❌ **Problème : API retourne des erreurs 500**
@@ -639,7 +639,7 @@ docker-compose up -d --build
 #### Base de données vide
 ```bash
 # Repeupler les données
-docker-compose exec web python populate_allergies_simple.py
+docker-compose exec web python populate_allergies_data.py
 ```
 
 #### API non accessible
