@@ -260,12 +260,14 @@ def register_allergie_reaction_routes(api):
     @allergie_reaction_ns.route('/reaction')
     class AllergieReactionList(Resource):
         @allergie_reaction_ns.expect(create_allergy_swagger_models(allergie_reaction_ns)['reaction_input'], validate=True)
-        @allergie_reaction_ns.marshal_with(create_allergy_swagger_models(allergie_reaction_ns)['reaction_response'])
-        @allergie_reaction_ns.response(201, 'Réaction enregistrée avec succès')
-        @allergie_reaction_ns.response(200, 'Réaction mise à jour avec succès')
-        @allergie_reaction_ns.response(400, 'Données invalides')
-        @allergie_reaction_ns.response(404, 'Utilisateur non trouvé')
-        @allergie_reaction_ns.response(500, 'Erreur interne du serveur')
+        @allergie_reaction_ns.doc('create_reaction', 
+                                 responses={
+                                     201: 'Réaction enregistrée avec succès',
+                                     200: 'Réaction mise à jour avec succès', 
+                                     400: 'Données invalides',
+                                     404: 'Utilisateur non trouvé',
+                                     500: 'Erreur interne du serveur'
+                                 })
         def post(self):
             """Enregistrer une Réaction Allergique - Système de détection automatique d'allergies par IA
             
