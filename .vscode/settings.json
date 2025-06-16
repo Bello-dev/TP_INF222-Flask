@@ -6,5 +6,6 @@
     "python.testing.pytestEnabled": true,
     "files.autoSave": "afterDelay",
     "editor.fontSize": 15,
-    "editor.fontFamily": "'Poppins','Droid Sans Mono', 'monospace', monospace"
+    "editor.fontFamily": "'Poppins','Droid Sans Mono', 'monospace', monospace",
+    "editor.inlayHints.fontFamily": "Poppins"
 }

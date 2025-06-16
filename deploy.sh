@@ -125,27 +125,22 @@ print_success "Base de données peuplée"
 
 # Étape 8: Vérifier les données
 print_step "Vérification des données insérées..."
-
-# Vérification simple des tables
-if docker-compose exec -T db psql -U tp222_flask -d aliments_db -c "\dt" >/dev/null 2>&1; then
-    print_success "Tables créées avec succès"
-    
-    # Compter les utilisateurs (nom pluriel)
-    USER_COUNT=$(docker-compose exec -T db psql -U tp222_flask -d aliments_db -c "SELECT COUNT(*) FROM utilisateurs;" | head -3 | tail -1 | tr -d ' ')
-    echo "   • Utilisateurs: $USER_COUNT"
-    
-    # Compter les aliments (nom pluriel)
-    ALIMENT_COUNT=$(docker-compose exec -T db psql -U tp222_flask -d aliments_db -c "SELECT COUNT(*) FROM aliments;" | head -3 | tail -1 | tr -d ' ')
-    echo "   • Aliments: $ALIMENT_COUNT"
-    
-    # Compter les réactions allergiques
-    REACTION_COUNT=$(docker-compose exec -T db psql -U tp222_flask -d aliments_db -c "SELECT COUNT(*) FROM reactions_allergiques;" | head -3 | tail -1 | tr -d ' ')
-    echo "   • Réactions allergiques: $REACTION_COUNT"
-    
-    print_success "Données vérifiées avec succès"
-else
-    print_warning "Impossible de vérifier les données"
-fi
+docker-compose exec -T db psql -U tp222_flask -d aliments_db -c "
+SELECT 
+    'utilisateurs' as table_name, count(*) as count FROM utilisateur
+UNION ALL
+SELECT 
+    'categories' as table_name, count(*) as count FROM categorie
+UNION ALL
+SELECT 
+    'aliments' as table_name, count(*) as count FROM aliment
+UNION ALL
+SELECT 
+    'reactions_allergiques' as table_name, count(*) as count FROM reaction_allergique
+UNION ALL
+SELECT 
+    'allergies_utilisateur' as table_name, count(*) as count FROM allergie_utilisateur;
+" 2>/dev/null || print_warning "Impossible de vérifier les données"
 
 # Étape 9: Tester l'API
 print_step "Test de l'API..."
