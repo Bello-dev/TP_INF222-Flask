@@ -416,6 +416,129 @@ erDiagram
     }
 ```
 
+## 🏗️ Diagramme de Classes UML
+
+```
+┌─────────────────────────────────────────────────────────────────────────────────────────┐
+│                                SYSTÈME DE GESTION ALIMENTAIRE                              │
+│                                    DIAGRAMME DE CLASSES                                   │
+└─────────────────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────┐    ┌──────────────────────────────────┐
+│            Utilisateur           │    │            Categorie             │
+├──────────────────────────────────┤    ├──────────────────────────────────┤
+│ + id: int                        │    │ + id: int                        │
+│ + nom: string                    │    │ + nom: string                    │
+│ + prenom: string                 │    │ + description: string            │
+│ + email: string                  │    │ + created_at: datetime           │
+│ + mot_de_passe_hash: string      │    │                                  │
+│ + age: int                       │    │ + ajouter_categorie()            │
+│ + poids: float                   │    │ + modifier_categorie()           │
+│ + taille: float                  │    │ + lister_aliments()              │
+│ + created_at: datetime           │    │                                  │
+│ + updated_at: datetime           │    │                                  │
+├──────────────────────────────────┤    └─────────────┬────────────────────┘
+│ + creer_profil()                 │                  │ 1
+│ + modifier_profil()              │                  │
+│ + supprimer_compte()             │                  │ *
+│ + calculer_imc()                 │    ┌─────────────▼────────────────────┐
+└─────────────┬────────────────────┘    │            Aliment               │
+              │ 1                       ├──────────────────────────────────┤
+              │                         │ + id: int                        │
+              │ *                       │ + nom: string                    │
+┌─────────────▼────────────────────┐    │ + description: string            │
+│        ReactionAllergique        │    │ + calories: float                │
+├──────────────────────────────────┤    │ + proteines: float               │
+│ + id: int                        │    │ + glucides: float                │
+│ + utilisateur_id: int (FK)       │    │ + lipides: float                 │
+│ + aliment_id: int (FK)           │    │ + fibres: float                  │
+│ + times_eaten: int               │    │ + categorie_id: int (FK)         │
+│ + times_reacted: int             │    │ + created_at: datetime           │
+│ + created_at: datetime           │    │ + updated_at: datetime           │
+│ + updated_at: datetime           │◄───┤                                  │
+├──────────────────────────────────┤ *  │ + calculer_valeurs_nutri()       │
+│ + probabilite_allergie(): float  │    │ + verifier_allergenes()          │
+│ + is_allergic(): bool 🤖         │    │ + get_apports_journaliers()      │
+│ + detecter_automatiquement()     │    └─────────────┬────────────────────┘
+│ + classifier_risque()            │                  │ *
+└──────────────────────────────────┘                  │
+              │                                       │ *
+              │ *                       ┌─────────────▼────────────────────┐
+              │                         │           Recette                │
+┌─────────────▼────────────────────┐    ├──────────────────────────────────┤
+│        AllergieUtilisateur       │    │ + id: int                        │
+├──────────────────────────────────┤    │ + nom: string                    │
+│ + id: int                        │    │ + description: string            │
+│ + utilisateur_id: int (FK)       │    │ + instructions: text             │
+│ + allergie_id: int (FK)          │    │ + temps_preparation: int         │
+│ + gravite_personnelle: string    │    │ + portions: int                  │
+│ + detectee_automatiquement: bool │    │ + created_at: datetime           │
+│ + created_at: datetime           │    │ + updated_at: datetime           │
+├──────────────────────────────────┤    ├──────────────────────────────────┤
+│ + evaluer_risque()               │    │ + calculer_calories_totales()    │
+│ + recommander_evitement()        │    │ + generer_liste_courses()       │
+│ + generer_alerte()               │    │ + verifier_allergenes()          │
+└─────────────┬────────────────────┘    │ + estimer_cout()                 │
+              │ *                       └──────────────────────────────────┘
+              │
+┌─────────────▼────────────────────┐    ┌──────────────────────────────────┐
+│            Allergie              │    │              Menu                │
+├──────────────────────────────────┤    ├──────────────────────────────────┤
+│ + id: int                        │    │ + id: int                        │
+│ + nom: string                    │    │ + nom: string                    │
+│ + description: string            │    │ + date_menu: date                │
+│ + niveau_severite: string        │    │ + type_repas: string             │
+│ + symptomes: text                │    │ + utilisateur_id: int (FK)       │
+│ + created_at: datetime           │    │ + created_at: datetime           │
+├──────────────────────────────────┤    │ + updated_at: datetime           │
+│ + classifier_severite()          │    ├──────────────────────────────────┤
+│ + generer_recommandations()      │    │ + planifier_semaine()            │
+│ + analyser_prevalence()          │    │ + equilibrer_nutrition()         │
+└──────────────────────────────────┘    │ + calculer_apports()             │
+                                         │ + respecter_allergies()          │
+┌──────────────────────────────────┐    └──────────────────────────────────┘
+│            Buffet                │
+├──────────────────────────────────┤    ┌──────────────────────────────────┐
+│ + id: int                        │    │        Recommandation            │
+│ + nom: string                    │    ├──────────────────────────────────┤
+│ + date_evenement: date           │    │ + id: int                        │
+│ + nombre_invites: int            │    │ + utilisateur_id: int (FK)       │
+│ + budget: float                  │    │ + type_recommandation: string    │
+│ + theme: string                  │    │ + contenu: text                  │
+│ + created_at: datetime           │    │ + niveau_priorite: string        │
+│ + updated_at: datetime           │    │ + created_at: datetime           │
+├──────────────────────────────────┤    ├──────────────────────────────────┤
+│ + calculer_quantites()           │    │ + generer_recommandation_ia() 🤖│
+│ + gerer_restrictions()           │    │ + personnaliser_conseil()        │
+│ + optimiser_budget()             │    │ + evaluer_pertinence()          │
+│ + planifier_logistique()         │    │ + suivre_efficacite()           │
+└──────────────────────────────────┘    └──────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────────────────┐
+│                                  LÉGENDE                                                   │
+├─────────────────────────────────────────────────────────────────────────────────────────┤
+│ 🤖  Méthodes avec Intelligence Artificielle                                               │
+│ FK  Clé étrangère (Foreign Key)                                                           │
+│ 1   Relation un-à-un                                                                     │
+│ *   Relation un-à-plusieurs                                                              │
+│ ◄── Association directionnelle                                                           │
+└─────────────────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────────────────┐
+│                           RELATIONS PRINCIPALES                                            │
+├─────────────────────────────────────────────────────────────────────────────────────────┤
+│ • Utilisateur ──► ReactionAllergique : Un utilisateur peut avoir plusieurs réactions     │
+│ • Aliment ──► ReactionAllergique : Un aliment peut provoquer plusieurs réactions         │
+│ • Utilisateur ──► AllergieUtilisateur : Un utilisateur peut avoir plusieurs allergies    │
+│ • Allergie ──► AllergieUtilisateur : Une allergie peut affecter plusieurs utilisateurs   │
+│ • Categorie ──► Aliment : Une catégorie contient plusieurs aliments                      │
+│ • Aliment ──► Recette : Une recette contient plusieurs aliments                          │
+│ • Utilisateur ──► Menu : Un utilisateur peut créer plusieurs menus                       │
+│ • Utilisateur ──► Buffet : Un utilisateur peut organiser plusieurs buffets               │
+│ • Utilisateur ──► Recommandation : Un utilisateur reçoit plusieurs recommandations       │
+└─────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
 ### 🧠 Intelligence Artificielle - Algorithme de Détection
 
 ```python
